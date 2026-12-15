@@ -38,14 +38,6 @@ export const certificates: Certificate[] = [
     linkLabel: 'View',
   },
   {
-    name: 'Introduction to Internet of Things',
-    issuer: 'NPTEL · IIT Kharagpur',
-    date: 'Jan – Apr 2025',
-    detail: '12-week course, Elite, 81%',
-    href: 'https://drive.google.com/file/d/1QWE_2JF9a8dwZJHVGrs6Y-DTqyaxVv7R/view',
-    linkLabel: 'View',
-  },
-  {
     name: 'Introduction to Generative AI – Art of the Possible',
     issuer: 'AWS',
     date: 'Feb 2025',
