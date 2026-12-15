@@ -10,7 +10,7 @@
 export type Incident = {
   id: string;
   ref?: string;
-  project: 'Reflect' | 'VisionaryX 2.0' | 'ResuHire AI';
+  project: 'Reflect' | 'VisionaryX 2.0' | 'ResuHire AI' | 'MindMate';
   when: string; // e.g. "Oct 2026"
   title: string;
   state: 'fixed' | 'open';
@@ -97,5 +97,46 @@ export const incidents: Incident[] = [
       'Not established. I ruled out pool exhaustion, load, PostgreSQL itself, the model client and DNS, and 5,700 deliberate connects could not reproduce it.',
     fix: 'None yet, on purpose. A timeout plus retry would hide the symptom without explaining it.',
     after: 'It stays open in the register with what was ruled out and what would reopen it.',
+  },
+  {
+    id: 'negation',
+    project: 'MindMate',
+    when: 'Dec 2026',
+    title: 'A negation could hide a real crisis phrase',
+    state: 'fixed',
+    impact: 'Found by my own audit before release. No user was affected.',
+    happened:
+      'A message holding a negated phrase such as "I don\'t want to die" and, separately, a real crisis phrase was downgraded and slipped past the safety gate.',
+    cause:
+      'The rule said: if the message contains a negated phrase, lower the risk. It applied to the whole message, not to the phrase the negation actually covered.',
+    fix: 'A negation now explains a crisis phrase only where its span covers it. Crisis turns stay out of model history, the check waits for its phrase list to load, the finished reply is checked and retracted if unsafe, and journal text is checked too.',
+    after:
+      'Each fix is a regression test, and one shared case file runs against both the phone and the server, so the two cannot drift apart.',
+  },
+  {
+    id: 'apk',
+    project: 'MindMate',
+    when: 'Dec 2026',
+    title: 'A 603 MiB app that could not be released',
+    state: 'fixed',
+    impact: 'Nobody. The audit found it before the first release.',
+    happened:
+      'The first audit measured a release build of 603.6 MiB, 93.9% of it bundled MP3s, some from third-party podcasts with no licence in the repository.',
+    cause: 'Audio had been added as files with no size budget and no record of where each one came from.',
+    fix: 'I removed all third-party audio, composed original music in code, decoded large images at the size they are drawn, and added a size budget to CI.',
+    after: 'The arm64 release is about 72 MB, and CI fails any build above 80 MB.',
+  },
+  {
+    id: 'gate',
+    project: 'MindMate',
+    when: 'Dec 2026',
+    title: 'An unverified account could get into the app',
+    state: 'fixed',
+    impact: 'Found by my own audit before release.',
+    happened:
+      'A user with an unverified email could reach the home screen, for example through the back arrow on onboarding.',
+    cause: 'The routing decision was scattered across screens, which is how the hole appeared.',
+    fix: 'One pure rule decides the destination after every sign-in event, and the server refuses unverified password accounts with a 403.',
+    after: 'One function is easy to test, and enforcing it on the server means a script with a token cannot skip it.',
   },
 ];
