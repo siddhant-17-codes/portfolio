@@ -4,14 +4,14 @@
  * language model touches; green is a fixed, human-written answer.
  */
 interface Step { text: string; kind?: 'code' | 'model' | 'fixed'; tag?: string }
-interface Lane { name: string; steps?: Step[]; note?: string }
+interface Lane { name: string; steps?: Step[]; note?: string; stack?: boolean }
 interface Props { lanes: Lane[]; caption: string; id: string }
 const { lanes, caption, id } = Astro.props;
 ---
 
 <figure class="pipe" aria-labelledby={`${id}-cap`}>
   {lanes.map((l) => (
-    <div class:list={['lane', { reader: !l.steps }]}>
+    <div class:list={['lane', { reader: !l.steps, stack: l.stack }]}>
       <p class="lane-name mono">{l.name}</p>
       {l.steps ? (
         <ol>
@@ -31,11 +31,14 @@ const { lanes, caption, id } = Astro.props;
 </figure>
 
 <style>
-  .pipe { margin: 0; padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ink-2); display: grid; gap: 1.1rem; }
+  .pipe { margin: 0; padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ink-2); display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; height: 100%; box-sizing: border-box; }
   .lane-name { color: var(--muted); font-size: 0.72rem; margin-bottom: 0.5rem; }
   ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; }
   li { position: relative; padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: 4px; font-size: 0.78rem; color: var(--paper); background: var(--ink); }
   li:not(:last-child)::after { content: '→'; position: absolute; right: -1.05rem; top: 0.4rem; color: var(--muted); }
+    .stack ol { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+  .stack li:not(:last-child)::after { content: '↓'; right: auto; left: 1rem; top: auto; bottom: -1.25rem; }
+  .stack li { display: flex; gap: 0.8rem; align-items: baseline; min-width: 60%; }
   li.model { border-color: var(--sodium); color: var(--sodium); }
   li.fixed { border-color: var(--ok); color: var(--ok); }
   .tag { display: block; font-size: 0.66rem; color: var(--paper-dim); }

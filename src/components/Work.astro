@@ -7,15 +7,14 @@ import PhoneSlider from './PhoneSlider.astro';
 import { reflect, visionaryx, mindmate } from '../data/projects';
 
 const vxLanes = [
-  { name: 'Inside the request', steps: [{ text: 'Question' }, { text: 'Rate limit + owner check', tag: '404 if the chat is not yours' }, { text: 'Embed the question' }] },
-  { name: 'Search · two ways, one ranking', steps: [{ text: 'FAISS top 8', tag: 'same meaning' }, { text: 'BM25 top 8', tag: 'same words' }, { text: 'Rank fusion → top 5' }, { text: 'Number the sources' }] },
-  { name: 'Answer', steps: [{ text: 'Model writes, cites [n]', kind: 'model' as const, tag: '3-model fallback chain' }, { text: 'Citations built from retrieved passages' }] },
-  { name: 'A miss', note: 'Second, wider look: 16 + 16 candidates, up to 12 passages. If that misses too, it says it could not find it and shows the 3 closest passages.' },
+  { name: 'Inside the request', steps: [{ text: 'Question' }, { text: 'Owner check', tag: '404 if not yours' }, { text: 'Embed' }] },
+  { name: 'Search · two ways, one ranking', steps: [{ text: 'FAISS top 8', tag: 'by meaning' }, { text: 'BM25 top 8', tag: 'by words' }, { text: 'Fuse → top 5', tag: 'rank fusion' }] },
+  { name: 'Answer', steps: [{ text: 'Model writes, cites [n]', kind: 'model' as const }, { text: 'Source cards' }] },
 ];
 const mmLanes = [
   { name: 'Every message', steps: [{ text: 'Verified account' }, { text: 'Per-user quota', tag: 'Durable Object' }] },
   { name: 'Safety gate · on the phone and on the server', steps: [{ text: 'Phrase rules', tag: 'English, Hindi, Hinglish' }, { text: 'Risk classifier' }, { text: 'Crisis: fixed, reviewed reply + Tele-MANAS 14416', kind: 'fixed' as const, tag: 'never reaches a model' }] },
-  { name: 'Reply ladder · each rung catches the one above', steps: [{ text: 'Hosted model', kind: 'model' as const }, { text: 'Open model on Workers AI', kind: 'model' as const }, { text: 'Steady mode on the Worker' }, { text: 'Steady mode on the phone', tag: 'works offline' }] },
+  { name: 'Reply ladder · each rung catches the one above', stack: true, steps: [{ text: 'Hosted model', kind: 'model' as const }, { text: 'Open model on Workers AI', kind: 'model' as const, tag: 'Llama 3.1' }, { text: 'Steady mode on the Worker', tag: '650 hand-written replies' }, { text: 'Steady mode on the phone', tag: 'works offline' }] },
   { name: 'Suggested step', note: 'Checked against the 17 real steps in the app before the app sees it. A made-up step is dropped.' },
 ];
 ---
@@ -30,7 +29,7 @@ const mmLanes = [
     <PipelineDiagram />
   </ProjectFeature>
   <ProjectFeature project={visionaryx} size="lead">
-    <FlowDiagram id="vx" lanes={vxLanes} caption="How one VisionaryX question moves. Amber is the only step a language model touches." />
+    <FlowDiagram id="vx" lanes={vxLanes} caption="How one VisionaryX question moves. Amber is the only step a language model touches. On a miss it searches again, wider, then shows the 3 closest passages." />
   </ProjectFeature>
   <ProjectFeature project={mindmate} size="lead">
     <PhoneSlider slot="media" />

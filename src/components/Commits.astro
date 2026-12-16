@@ -49,7 +49,7 @@ const merged: Record<string, number> = { Reflect: 37, 'VisionaryX 2.0': 25, Mind
       </div>
     </div>
     <div class="scroll">
-      <div class="grid" style={`--weeks:${WEEKS}`}>
+      <div class="grid">
         <div class="months mono" aria-hidden="true">{months.map((m) => <span>{m}</span>)}</div>
         <div class="days mono" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
         <div class="cells">
@@ -144,10 +144,10 @@ const merged: Record<string, number> = { Reflect: 37, 'VisionaryX 2.0': 25, Mind
   .tabs button[aria-pressed='true'] { color: var(--paper); border-color: var(--paper-dim); background: var(--ink-3); }
   .scroll { overflow-x: auto; padding-bottom: 0.3rem; }
   .grid { min-width: 760px; display: grid; grid-template-columns: 2rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 0.4rem; row-gap: 0.3rem; }
-  .months { grid-column: 2; display: grid; grid-template-columns: repeat(var(--weeks), 1fr); color: var(--muted); font-size: 0.66rem; height: 1rem; }
+  .months { grid-column: 2; display: grid; grid-template-columns: repeat(53, 1fr); color: var(--muted); font-size: 0.66rem; height: 1rem; }
   .months span { overflow: visible; white-space: nowrap; }
   .days { display: grid; grid-template-rows: repeat(7, 1fr); color: var(--muted); font-size: 0.62rem; align-items: center; }
-  .cells { display: grid; grid-template-columns: repeat(var(--weeks), 1fr); gap: 3px; }
+  .cells { display: grid; grid-template-columns: repeat(53, 1fr); gap: 3px; }
   .col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; }
   .cells i, .legend i { display: block; aspect-ratio: 1; border-radius: 2px; background: var(--ink-3); }
   .cells i[data-future] { visibility: hidden; }

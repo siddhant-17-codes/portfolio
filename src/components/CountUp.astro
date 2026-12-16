@@ -1,0 +1,53 @@
+---
+/**
+ * Counts the project numbers up from zero once they scroll into view. The
+ * real numbers are in the HTML, so search engines, readers without scripts
+ * and visitors who prefer reduced motion see them as they are.
+ */
+---
+
+<script>
+  const targets = document.querySelectorAll<HTMLElement>('.facts dd, .nums dd');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DURATION = 1300;
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+  if (!reduce && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          seen.unobserve(entry.target);
+          run(entry.target as HTMLElement);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    targets.forEach((el) => seen.observe(el));
+  }
+
+  function run(el: HTMLElement) {
+    const final = el.textContent ?? '';
+    // Every whole number in the text counts up together: "191 + 92", "1,500+".
+    const parts = final.split(/(\d[\d,]*)/);
+    const nums = parts.map((p) => (/^\d/.test(p) ? Number(p.replace(/,/g, '')) : null));
+    if (!nums.some((n) => n !== null)) return;
+    // Keep the box the size of the finished number so nothing around it moves.
+    el.style.minWidth = `${el.getBoundingClientRect().width}px`;
+    const start = performance.now();
+    const frame = (now: number) => {
+      const t = Math.min(1, (now - start) / DURATION);
+      el.textContent = parts
+        .map((p, i) => {
+          const n = nums[i];
+          if (n === null || n === undefined) return p;
+          const v = Math.round(n * ease(t));
+          return p.includes(',') ? v.toLocaleString('en-US') : String(v);
+        })
+        .join('');
+      if (t < 1) requestAnimationFrame(frame);
+      else el.textContent = final;
+    };
+    requestAnimationFrame(frame);
+  }
+</script>
