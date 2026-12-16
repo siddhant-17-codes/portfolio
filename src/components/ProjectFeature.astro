@@ -15,7 +15,7 @@ const { project: p, size = 'standard' } = Astro.props;
 const headingId = `${p.id}-name`;
 ---
 
-<article class:list={['project', size]} aria-labelledby={headingId}>
+<article id={p.id} class:list={['project', size]} aria-labelledby={headingId}>
   <header class="top">
     <div class="titles">
       <h3 id={headingId}>{p.name}</h3>

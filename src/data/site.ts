@@ -63,15 +63,4 @@ export const probes: Probe[] = [
     timeoutMs: 90_000,
     note: 'VisionaryX 2.0 sleeps on a free server. This page sent it a wake-up request when you arrived, so it should be awake by the time you open it.',
   },
-  {
-    id: 'mindmate',
-    name: 'MindMate',
-    label: 'MindMate',
-    host: '/health · edge API',
-    url: 'https://mindmate-api.746siddhant.workers.dev/health',
-    // MindMate is an Android app. Its server is a Cloudflare Worker, so this
-    // checks the API that every Irene reply goes through.
-    mode: 'opaque',
-    timeoutMs: 10_000,
-  },
 ];
