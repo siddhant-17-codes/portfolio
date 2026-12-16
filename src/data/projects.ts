@@ -106,7 +106,7 @@ export const visionaryx: Project = {
     },
     {
       title: 'A demo that cannot silently die.',
-      body: 'The live site had broken: Supabase had paused after a week idle and an image endpoint had been retired. I added a health check that runs a real query and a workflow that calls it every three days, rotated every key, and made each failure show an honest message instead of an error.',
+      body: 'The live site had broken: Supabase had paused after a week idle and an image endpoint had been retired. I added a health check that runs a real query and a scheduled workflow that calls it with retries, rotated every key, and made each failure show an honest message instead of an error.',
     },
     {
       title: 'Your chats are yours: hashed ids, 404 not 403.',

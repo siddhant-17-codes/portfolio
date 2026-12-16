@@ -1,0 +1,180 @@
+---
+import SectionHead from './SectionHead.astro';
+import { repos, recent, checkedOn } from '../data/commits';
+
+const WEEKS = 53;
+const end = new Date('2026-12-15T00:00:00Z');
+// Weeks run Sunday to Saturday, like GitHub's own graph.
+const lastSat = new Date(end.getTime() + (6 - end.getUTCDay()) * 864e5);
+const firstSun = new Date(lastSat.getTime() - (WEEKS * 7 - 1) * 864e5);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+type Cell = { date: string; c: number[]; future: boolean };
+const cols: Cell[][] = [];
+for (let w = 0; w < WEEKS; w++) {
+  const col: Cell[] = [];
+  for (let d = 0; d < 7; d++) {
+    const dt = new Date(firstSun.getTime() + (w * 7 + d) * 864e5);
+    const k = iso(dt);
+    col.push({ date: k, c: repos.map((r) => (r.days as Record<string, number>)[k] ?? 0), future: dt > end });
+  }
+  cols.push(col);
+}
+const inWindow = repos.map((_, i) => cols.flat().reduce((a, c) => a + c.c[i]!, 0));
+const total = inWindow.reduce((a, b) => a + b, 0);
+const max = Math.max(1, ...cols.flat().map((c) => c.c.reduce((a, b) => a + b, 0)));
+const months = cols.map((col, i) => {
+  const m = new Date(col[0]!.date + 'T00:00:00Z');
+  const prev = i ? new Date(cols[i - 1]![0]!.date + 'T00:00:00Z') : null;
+  return !prev || prev.getUTCMonth() !== m.getUTCMonth() ? m.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }) : '';
+});
+const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const merged: Record<string, number> = { Reflect: 37, 'VisionaryX 2.0': 25, MindMate: 33 };
+---
+
+<section class="wrap commits" id="commits" aria-labelledby="commits-title">
+  <SectionHead
+    id="commits"
+    kicker="Commits"
+    title="The work, commit by commit."
+    intro="Counted from each repository’s own GitHub history, so the numbers can be checked."
+  />
+
+  <figure class="cal" data-cal data-max={max}>
+    <div class="head">
+      <p class="mono sum"><strong data-total>{total}</strong> <span data-label>commits in the last year, all three projects</span></p>
+      <div class="tabs mono" role="group" aria-label="Show commits for">
+        <button type="button" aria-pressed="true" data-i="all">All</button>
+        {repos.map((r, i) => <button type="button" aria-pressed="false" data-i={i}>{r.name}</button>)}
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="grid" style={`--weeks:${WEEKS}`}>
+        <div class="months mono" aria-hidden="true">{months.map((m) => <span>{m}</span>)}</div>
+        <div class="days mono" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+        <div class="cells">
+          {cols.map((col) => (
+            <div class="col">
+              {col.map((c) => (
+                <i class="l0" data-c={c.c.join(',')} data-future={c.future ? '1' : undefined} title={`${fmt(c.date)}`}></i>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+    <p class="legend mono">
+      Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More
+    </p>
+    <script type="application/json" data-win set:html={JSON.stringify({ all: total, each: inWindow, names: repos.map((r) => r.name) })} />
+  </figure>
+
+  <div class="repos">
+    {repos.map((r) => (
+      <article class="repo">
+        <header>
+          <h3 class="mono">{r.name}</h3>
+          <span class="pill mono">{r.visibility}</span>
+        </header>
+        <dl class="mono nums">
+          <div><dd>{r.total}</dd><dt>commits</dt></div>
+          <div><dd>{merged[r.name]}</dd><dt>merged pull requests</dt></div>
+        </dl>
+        {recent[r.name] ? (
+          <ol class="log">
+            {recent[r.name]!.map((c) => (
+              <li>
+                <p>{c.msg}</p>
+                <p class="mono meta"><a href={`${r.href}/commit/${c.sha}`} rel="noopener">{c.sha}</a> · {fmt(c.date)}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="private mono">The repository is private to protect the scoring logic, so its commit messages stay private too. The count above is straight from GitHub.</p>
+        )}
+        {r.href && <p class="mono more"><a href={r.href} rel="noopener">All commits ↗</a></p>}
+      </article>
+    ))}
+  </div>
+  <p class="foot mono">Checked on {checkedOn}. The latest-commit lists leave out merge commits and the dependency bot’s version bumps.</p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cal]').forEach((root) => {
+    const max = Number(root.dataset.max) || 1;
+    const cells = [...root.querySelectorAll<HTMLElement>('.cells i')];
+    const win = JSON.parse(root.querySelector('[data-win]')!.textContent || '{}');
+    const total = root.querySelector<HTMLElement>('[data-total]')!;
+    const label = root.querySelector<HTMLElement>('[data-label]')!;
+    const paint = (sel: string) => {
+      let peak = 1;
+      const vals = cells.map((c) => {
+        const p = c.dataset.c!.split(',').map(Number);
+        const v = sel === 'all' ? p.reduce((a, b) => a + b, 0) : p[Number(sel)]!;
+        peak = Math.max(peak, v);
+        return v;
+      });
+      cells.forEach((c, i) => {
+        const v = vals[i]!;
+        c.className = 'l' + (v === 0 ? 0 : Math.min(4, Math.ceil((v / peak) * 4)));
+        c.title = `${c.title.split(':')[0]}: ${v} commit${v === 1 ? '' : 's'}`;
+      });
+      if (sel === 'all') { total.textContent = win.all; label.textContent = 'commits in the last year, all three projects'; }
+      else { total.textContent = win.each[Number(sel)]; label.textContent = `commits in the last year, ${win.names[Number(sel)]}`; }
+    };
+    root.querySelectorAll<HTMLButtonElement>('.tabs button').forEach((b) =>
+      b.addEventListener('click', () => {
+        root.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        paint(b.dataset.i!);
+      }),
+    );
+    paint('all');
+    void max;
+  });
+</script>
+
+<style>
+  .commits { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .cal { margin: 0 0 2rem; padding: 1.1rem 1.2rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ink-2); display: grid; gap: 0.9rem; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem 1.5rem; }
+  .sum { margin: 0; color: var(--paper-dim); font-size: 0.82rem; }
+  .sum strong { color: var(--paper); font-size: 1.5rem; font-weight: 400; margin-right: 0.3rem; font-variant-numeric: tabular-nums; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 0.25rem 0.8rem; font: inherit; font-size: 0.74rem; cursor: pointer; }
+  .tabs button[aria-pressed='true'] { color: var(--paper); border-color: var(--paper-dim); background: var(--ink-3); }
+  .scroll { overflow-x: auto; padding-bottom: 0.3rem; }
+  .grid { min-width: 760px; display: grid; grid-template-columns: 2rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 0.4rem; row-gap: 0.3rem; }
+  .months { grid-column: 2; display: grid; grid-template-columns: repeat(var(--weeks), 1fr); color: var(--muted); font-size: 0.66rem; height: 1rem; }
+  .months span { overflow: visible; white-space: nowrap; }
+  .days { display: grid; grid-template-rows: repeat(7, 1fr); color: var(--muted); font-size: 0.62rem; align-items: center; }
+  .cells { display: grid; grid-template-columns: repeat(var(--weeks), 1fr); gap: 3px; }
+  .col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; }
+  .cells i, .legend i { display: block; aspect-ratio: 1; border-radius: 2px; background: var(--ink-3); }
+  .cells i[data-future] { visibility: hidden; }
+  .l1 { background: color-mix(in srgb, var(--ok) 28%, var(--ink-3)) !important; }
+  .l2 { background: color-mix(in srgb, var(--ok) 52%, var(--ink-3)) !important; }
+  .l3 { background: color-mix(in srgb, var(--ok) 76%, var(--ink-3)) !important; }
+  .l4 { background: var(--ok) !important; }
+  .legend { margin: 0; display: flex; align-items: center; gap: 0.3rem; justify-content: flex-end; color: var(--muted); font-size: 0.68rem; }
+  .legend i { width: 0.8rem; height: 0.8rem; aspect-ratio: auto; }
+
+  .repos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  .repo { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; display: grid; gap: 0.9rem; background: var(--ink-2); }
+  .repo header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  .repo h3 { margin: 0; font-size: 0.9rem; font-weight: 500; }
+  .pill { border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem 0.55rem; font-size: 0.66rem; color: var(--muted); }
+  .nums { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .nums div { display: flex; flex-direction: column-reverse; gap: 0.15rem; }
+  .nums dd { margin: 0; font-size: var(--step-2); line-height: 1; font-variant-numeric: tabular-nums; }
+  .nums dt { color: var(--muted); font-size: 0.7rem; }
+  .log { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 2px solid var(--line); display: grid; gap: 0.8rem; }
+  .log li { position: relative; }
+  .log li::before { content: ''; position: absolute; left: calc(-1rem - 5px); top: 0.45rem; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); border: 2px solid var(--paper-dim); }
+  .log p { margin: 0; font-size: 0.84rem; line-height: 1.4; color: var(--paper); overflow-wrap: anywhere; }
+  .log .meta { color: var(--muted); font-size: 0.7rem; margin-top: 0.2rem; }
+  .log a { color: var(--sodium); }
+  .private { margin: 0; color: var(--paper-dim); font-size: 0.76rem; line-height: 1.55; border-left: 2px solid var(--line); padding-left: 0.8rem; }
+  .more { margin: 0; font-size: 0.74rem; }
+  .foot { margin-top: 1.2rem; color: var(--muted); font-size: 0.7rem; }
+  @media (max-width: 900px) { .repos { grid-template-columns: 1fr; } }
+</style>

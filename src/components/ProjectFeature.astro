@@ -32,10 +32,12 @@ const headingId = `${p.id}-name`;
   </header>
 
   {size === 'lead' ? (
-    <div class="pair">
-      {p.video && (
-        <VideoDemo src={p.video.src} poster={p.video.poster} seconds={p.video.seconds} caption={p.video.caption} title={p.name} />
-      )}
+    <div class:list={['pair', { phone: p.id === 'mindmate' }]}>
+      <slot name="media">
+        {p.video && (
+          <VideoDemo src={p.video.src} poster={p.video.poster} seconds={p.video.seconds} caption={p.video.caption} title={p.name} />
+        )}
+      </slot>
       <slot />
     </div>
   ) : (
@@ -152,7 +154,11 @@ const headingId = `${p.id}-name`;
     gap: clamp(1.5rem, 3.5vw, 3rem);
     align-items: start;
   }
+  .pair.phone {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
   @media (max-width: 920px) {
+    .pair.phone,
     .pair {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -162,6 +168,10 @@ const headingId = `${p.id}-name`;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(1.4rem, 3vw, 2.4rem) clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .decision:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    max-width: calc(var(--measure) + 6rem);
   }
   .standard .decisions,
   .compact .decisions {
@@ -181,7 +191,7 @@ const headingId = `${p.id}-name`;
   .facts {
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
     border-top: 1px solid var(--line);
     border-left: 1px solid var(--line);
   }

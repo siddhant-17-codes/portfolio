@@ -12,5 +12,7 @@ export const trajectory: Milestone[] = [
   { when: 'Apr 2026', what: 'Reflect begins', note: 'Rebuilt ResuHire from scratch with clear stage boundaries.' },
   { when: 'Oct 2026', what: 'HackerRank Orchestrate', note: 'Built and deployed an AI agent; ranked 971 of 4,094.' },
   { when: 'Nov 2026', what: 'Reflect goes live', note: 'Public at reflectcareer.com, on a server I run.' },
-  { when: 'Dec 2026', what: 'MindMate 1.0', note: 'Rebuilt it alone: a safety-first companion, a Cloudflare Workers API, signed releases.' },
+  { when: 'Dec 2026', what: 'VisionaryX 2.0 hardened', note: 'Hybrid search, honest misses, per-browser ownership; revived the live demo and kept it alive.' },
+  { when: 'Dec 2026', what: 'MindMate 1.0', note: 'Rebuilt it alone: a safety-first companion named Irene, a Cloudflare Workers API, signed releases.' },
+  { when: 'Dec 2026', what: 'This portfolio, rebuilt', note: 'Every number re-counted from the repositories.' },
 ];

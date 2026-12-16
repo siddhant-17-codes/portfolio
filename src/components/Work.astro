@@ -2,11 +2,23 @@
 import SectionHead from './SectionHead.astro';
 import ProjectFeature from './ProjectFeature.astro';
 import PipelineDiagram from './PipelineDiagram.astro';
-import MindmateGallery from './MindmateGallery.astro';
-import Activity from './Activity.astro';
+import FlowDiagram from './FlowDiagram.astro';
+import PhoneSlider from './PhoneSlider.astro';
 import { reflect, visionaryx, mindmate } from '../data/projects';
----
 
+const vxLanes = [
+  { name: 'Inside the request', steps: [{ text: 'Question' }, { text: 'Rate limit + owner check', tag: '404 if the chat is not yours' }, { text: 'Embed the question' }] },
+  { name: 'Search · two ways, one ranking', steps: [{ text: 'FAISS top 8', tag: 'same meaning' }, { text: 'BM25 top 8', tag: 'same words' }, { text: 'Rank fusion → top 5' }, { text: 'Number the sources' }] },
+  { name: 'Answer', steps: [{ text: 'Model writes, cites [n]', kind: 'model' as const, tag: '3-model fallback chain' }, { text: 'Citations built from retrieved passages' }] },
+  { name: 'A miss', note: 'Second, wider look: 16 + 16 candidates, up to 12 passages. If that misses too, it says it could not find it and shows the 3 closest passages.' },
+];
+const mmLanes = [
+  { name: 'Every message', steps: [{ text: 'Verified account' }, { text: 'Per-user quota', tag: 'Durable Object' }] },
+  { name: 'Safety gate · on the phone and on the server', steps: [{ text: 'Phrase rules', tag: 'English, Hindi, Hinglish' }, { text: 'Risk classifier' }, { text: 'Crisis: fixed, reviewed reply + Tele-MANAS 14416', kind: 'fixed' as const, tag: 'never reaches a model' }] },
+  { name: 'Reply ladder · each rung catches the one above', steps: [{ text: 'Hosted model', kind: 'model' as const }, { text: 'Open model on Workers AI', kind: 'model' as const }, { text: 'Steady mode on the Worker' }, { text: 'Steady mode on the phone', tag: 'works offline' }] },
+  { name: 'Suggested step', note: 'Checked against the 17 real steps in the app before the app sees it. A made-up step is dropped.' },
+];
+---
 <section class="wrap work" id="work" aria-labelledby="work-title">
   <SectionHead
     id="work"
@@ -17,11 +29,13 @@ import { reflect, visionaryx, mindmate } from '../data/projects';
   <ProjectFeature project={reflect} size="lead">
     <PipelineDiagram />
   </ProjectFeature>
-  <ProjectFeature project={visionaryx} />
-  <ProjectFeature project={mindmate}>
-    <MindmateGallery />
+  <ProjectFeature project={visionaryx} size="lead">
+    <FlowDiagram id="vx" lanes={vxLanes} caption="How one VisionaryX question moves. Amber is the only step a language model touches." />
   </ProjectFeature>
-  <Activity />
+  <ProjectFeature project={mindmate} size="lead">
+    <PhoneSlider slot="media" />
+    <FlowDiagram id="mm" lanes={mmLanes} caption="How one MindMate message moves. Amber steps are a model, green is a fixed, human-written reply." />
+  </ProjectFeature>
 </section>
 
 <style>

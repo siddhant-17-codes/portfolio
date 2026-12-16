@@ -53,14 +53,25 @@ export const probes: Probe[] = [
   },
   {
     id: 'visionaryx',
-    name: 'VisionaryX',
-    label: 'visionaryx api',
+    name: 'VisionaryX 2.0',
+    label: 'VisionaryX 2.0',
     host: '/health · free tier',
     url: 'https://visionaryx-backend.onrender.com/health',
     // VisionaryX only allows its own site to read responses (CORS), so this
     // check can see that the server answered, not what it said. It still wakes it.
     mode: 'opaque',
     timeoutMs: 90_000,
-    note: 'VisionaryX sleeps on a free server. This page sent it a wake-up request when you arrived, so it should be awake by the time you open it.',
+    note: 'VisionaryX 2.0 sleeps on a free server. This page sent it a wake-up request when you arrived, so it should be awake by the time you open it.',
+  },
+  {
+    id: 'mindmate',
+    name: 'MindMate',
+    label: 'MindMate',
+    host: '/health · edge API',
+    url: 'https://mindmate-api.746siddhant.workers.dev/health',
+    // MindMate is an Android app. Its server is a Cloudflare Worker, so this
+    // checks the API that every Irene reply goes through.
+    mode: 'opaque',
+    timeoutMs: 10_000,
   },
 ];

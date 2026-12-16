@@ -1,0 +1,44 @@
+---
+/**
+ * A request path drawn as lanes of steps. Amber steps are the only ones a
+ * language model touches; green is a fixed, human-written answer.
+ */
+interface Step { text: string; kind?: 'code' | 'model' | 'fixed'; tag?: string }
+interface Lane { name: string; steps?: Step[]; note?: string }
+interface Props { lanes: Lane[]; caption: string; id: string }
+const { lanes, caption, id } = Astro.props;
+---
+
+<figure class="pipe" aria-labelledby={`${id}-cap`}>
+  {lanes.map((l) => (
+    <div class:list={['lane', { reader: !l.steps }]}>
+      <p class="lane-name mono">{l.name}</p>
+      {l.steps ? (
+        <ol>
+          {l.steps.map((s) => (
+            <li class:list={['mono', s.kind ?? 'code']}>
+              {s.text}
+              {s.tag && <span class="tag">{s.tag}</span>}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="mono read">{l.note}</p>
+      )}
+    </div>
+  ))}
+  <figcaption id={`${id}-cap`} class="mono">{caption}</figcaption>
+</figure>
+
+<style>
+  .pipe { margin: 0; padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ink-2); display: grid; gap: 1.1rem; }
+  .lane-name { color: var(--muted); font-size: 0.72rem; margin-bottom: 0.5rem; }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; }
+  li { position: relative; padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: 4px; font-size: 0.78rem; color: var(--paper); background: var(--ink); }
+  li:not(:last-child)::after { content: '→'; position: absolute; right: -1.05rem; top: 0.4rem; color: var(--muted); }
+  li.model { border-color: var(--sodium); color: var(--sodium); }
+  li.fixed { border-color: var(--ok); color: var(--ok); }
+  .tag { display: block; font-size: 0.66rem; color: var(--paper-dim); }
+  .reader .read { font-size: 0.78rem; color: var(--paper-dim); border-left: 2px solid var(--line); padding-left: 0.7rem; line-height: 1.55; }
+  figcaption { color: var(--muted); font-size: 0.72rem; border-top: 1px dashed var(--line); padding-top: 0.8rem; }
+</style>

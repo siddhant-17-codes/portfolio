@@ -3,6 +3,7 @@ import { person } from '../data/site';
 
 const nav = [
   { href: '#work', label: 'Work' },
+  { href: '#commits', label: 'Commits' },
   { href: '#expertise', label: 'Expertise' },
   { href: '#incidents', label: 'Incidents' },
   { href: '#principles', label: 'How I decide' },
@@ -88,9 +89,12 @@ const nav = [
   nav a:hover {
     color: var(--sodium);
   }
-  /* Narrower screens keep the most useful links: Work, Expertise, Contact. */
+  /* Narrower screens keep the most useful links: Work, Commits, Contact. */
   @media (max-width: 900px) {
     .clock {
+      display: none;
+    }
+    li:nth-child(5) {
       display: none;
     }
   }

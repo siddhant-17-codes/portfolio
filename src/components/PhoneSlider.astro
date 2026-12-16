@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+const night = import.meta.glob('../assets/mindmate/*-night.webp', { eager: true, import: 'default' }) as Record<string, ImageMetadata>;
+const day = import.meta.glob('../assets/mindmate/*-day.webp', { eager: true, import: 'default' }) as Record<string, ImageMetadata>;
+const get = (m: Record<string, ImageMetadata>, k: string, s: string) => m[`../assets/mindmate/${k}-${s}.webp`]!;
+const slides = [
+  { k: 'irenestep', cap: 'A chat that ends in one real, small step' },
+  { k: 'today', cap: 'Today: Early Signal compares this week with your own last four weeks' },
+  { k: 'aboutirene', cap: 'What Irene can and cannot do, said plainly' },
+  { k: 'signal', cap: 'Every signal shows its numbers' },
+  { k: 'pattern', cap: 'Patterns over time' },
+  { k: 'irenestart', cap: 'Irene’s welcome' },
+];
+---
+
+<figure class="phones" data-phones data-mode="night">
+  <div class="bar mono">
+    <span class="count" data-count>1 / {slides.length}</span>
+    <span class="modes" role="group" aria-label="Theme">
+      <button type="button" data-mode-btn="night" aria-pressed="true">Night</button>
+      <button type="button" data-mode-btn="day" aria-pressed="false">Day</button>
+    </span>
+  </div>
+  <ul class="track" data-track tabindex="0" aria-label="MindMate screens">
+    {slides.map((s, i) => (
+      <li data-slide>
+        <Image class="n" src={get(night, s.k, 'night')} alt={s.cap + ', Night theme'} width={340} loading={i === 0 ? 'eager' : 'lazy'} />
+        <Image class="d" src={get(day, s.k, 'day')} alt={s.cap + ', Day theme'} width={340} loading="lazy" />
+      </li>
+    ))}
+  </ul>
+  <figcaption class="mono" data-cap>{slides[0]!.cap}</figcaption>
+  <div class="ctl">
+    <button type="button" class="mono" data-prev aria-label="Previous screen">←</button>
+    <span class="dots" aria-hidden="true">{slides.map(() => <i></i>)}</span>
+    <button type="button" class="mono" data-next aria-label="Next screen">→</button>
+  </div>
+  <p class="auto mono">The app follows the clock: Day from 6 am to 6 pm, Night after.</p>
+  <script type="application/json" data-caps set:html={JSON.stringify(slides.map((s) => s.cap))} />
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-phones]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dots = [...root.querySelectorAll<HTMLElement>('.dots i')];
+    const cap = root.querySelector<HTMLElement>('[data-cap]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const caps: string[] = JSON.parse(root.querySelector('[data-caps]')!.textContent || '[]');
+    let at = 0;
+    const show = (i: number) => {
+      at = Math.max(0, Math.min(slides.length - 1, i));
+      dots.forEach((d, j) => d.classList.toggle('on', j === at));
+      cap.textContent = caps[at] ?? '';
+      count.textContent = `${at + 1} / ${slides.length}`;
+    };
+    const go = (i: number) => {
+      show(i);
+      track.scrollTo({ left: slides[at]!.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    };
+    track.addEventListener('scroll', () => {
+      const w = slides[0]!.offsetWidth || 1;
+      show(Math.round(track.scrollLeft / w));
+    }, { passive: true });
+    root.querySelector('[data-prev]')!.addEventListener('click', () => go(at - 1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => go(at + 1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((b) =>
+      b.addEventListener('click', () => {
+        root.dataset.mode = b.dataset.modeBtn;
+        root.querySelectorAll('[data-mode-btn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      }),
+    );
+    show(0);
+  });
+</script>
+
+<style>
+  .phones { margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ink-2); display: grid; gap: 0.9rem; justify-items: center; }
+  .bar { width: 100%; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.74rem; }
+  .modes { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .modes button { background: none; border: 0; color: var(--muted); padding: 0.25rem 0.8rem; font: inherit; cursor: pointer; }
+  .modes button[aria-pressed='true'] { background: var(--ink-3); color: var(--paper); }
+  .track { list-style: none; margin: 0; padding: 0; width: min(100%, 300px); display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 22px; }
+  .track::-webkit-scrollbar { display: none; }
+  .track:focus-visible { outline: 2px solid var(--sodium); outline-offset: 4px; }
+  li { flex: 0 0 100%; scroll-snap-align: center; }
+  img { display: block; width: 100%; height: auto; }
+  .d { display: none; }
+  [data-mode='day'] .n { display: none; }
+  [data-mode='day'] .d { display: block; }
+  figcaption { color: var(--paper-dim); font-size: 0.78rem; text-align: center; min-height: 2.4em; max-width: 30ch; }
+  .ctl { display: flex; align-items: center; gap: 1rem; }
+  .ctl button { background: none; border: 1px solid var(--line); color: var(--paper); border-radius: 999px; width: 2.2rem; height: 2.2rem; cursor: pointer; font-size: 1rem; }
+  .ctl button:hover { border-color: var(--paper-dim); }
+  .dots { display: flex; gap: 0.4rem; }
+  .dots i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ink-3); }
+  .dots i.on { background: var(--sodium); }
+  .auto { margin: 0; color: var(--muted); font-size: 0.7rem; text-align: center; }
+</style>
