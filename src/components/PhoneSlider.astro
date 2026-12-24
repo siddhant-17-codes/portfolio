@@ -29,14 +29,15 @@ const slides = [
       </li>
     ))}
   </ul>
-  <figcaption class="mono" data-cap>{slides[0]!.cap}</figcaption>
+  <figcaption class="mono">
+    {slides.map((slide, i) => <span data-caption aria-hidden={i === 0 ? undefined : 'true'}>{slide.cap}</span>)}
+  </figcaption>
   <div class="ctl">
     <button type="button" class="mono" data-prev aria-label="Previous screen">←</button>
     <span class="dots" aria-hidden="true">{slides.map(() => <i></i>)}</span>
     <button type="button" class="mono" data-next aria-label="Next screen">→</button>
   </div>
   <p class="auto mono">The app follows the clock: Day from 6 am to 6 pm, Night after.</p>
-  <script type="application/json" data-caps set:html={JSON.stringify(slides.map((s) => s.cap))} />
 </figure>
 
 <script>
@@ -44,29 +45,40 @@ const slides = [
     const track = root.querySelector<HTMLElement>('[data-track]')!;
     const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
     const dots = [...root.querySelectorAll<HTMLElement>('.dots i')];
-    const cap = root.querySelector<HTMLElement>('[data-cap]')!;
+    const captions = [...root.querySelectorAll<HTMLElement>('[data-caption]')];
     const count = root.querySelector<HTMLElement>('[data-count]')!;
-    const caps: string[] = JSON.parse(root.querySelector('[data-caps]')!.textContent || '[]');
-    let at = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let active = -1;
+    let target: number | null = null;
     const show = (i: number) => {
-      at = Math.max(0, Math.min(slides.length - 1, i));
-      dots.forEach((d, j) => d.classList.toggle('on', j === at));
-      cap.textContent = caps[at] ?? '';
-      count.textContent = `${at + 1} / ${slides.length}`;
+      if (i === active) return;
+      active = i;
+      dots.forEach((dot, j) => dot.classList.toggle('on', j === active));
+      captions.forEach((caption, j) => {
+        if (j === active) caption.removeAttribute('aria-hidden');
+        else caption.setAttribute('aria-hidden', 'true');
+      });
+      count.textContent = `${active + 1} / ${slides.length}`;
     };
-    const go = (i: number) => {
-      show(i);
-      track.scrollTo({ left: slides[at]!.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    const clamp = (i: number) => Math.max(0, Math.min(slides.length - 1, i));
+    const go = (direction: number) => {
+      const current = target ?? active;
+      const next = clamp(current + direction);
+      if (next === current) return;
+      target = next;
+      track.scrollTo({ left: next * track.clientWidth, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
     };
     track.addEventListener('scroll', () => {
-      const w = slides[0]!.offsetWidth || 1;
-      show(Math.round(track.scrollLeft / w));
+      const width = track.clientWidth || 1;
+      show(clamp(Math.round(track.scrollLeft / width)));
+      if (target !== null && Math.abs(track.scrollLeft - target * width) < 1) target = null;
     }, { passive: true });
-    root.querySelector('[data-prev]')!.addEventListener('click', () => go(at - 1));
-    root.querySelector('[data-next]')!.addEventListener('click', () => go(at + 1));
+    track.addEventListener('scrollend', () => { target = null; });
+    root.querySelector('[data-prev]')!.addEventListener('click', () => go(-1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => go(1));
     track.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     });
     root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -92,7 +104,10 @@ const slides = [
   .d { display: none; }
   [data-mode='day'] .n { display: none; }
   [data-mode='day'] .d { display: block; }
-  figcaption { color: var(--paper-dim); font-size: 0.78rem; text-align: center; min-height: 2.4em; max-width: 30ch; }
+  /* All captions contribute to the row height, including the wrapped ones. */
+  figcaption { display: grid; color: var(--paper-dim); font-size: 0.78rem; text-align: center; max-width: min(100%, 30ch); }
+  figcaption span { grid-area: 1 / 1; }
+  figcaption span[aria-hidden='true'] { visibility: hidden; }
   .ctl { display: flex; align-items: center; gap: 1rem; }
   .ctl button { background: none; border: 1px solid var(--line); color: var(--paper); border-radius: 999px; width: 2.2rem; height: 2.2rem; cursor: pointer; font-size: 1rem; }
   .ctl button:hover { border-color: var(--paper-dim); }
