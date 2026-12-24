@@ -39,7 +39,7 @@ export const areas: Area[] = [
   },
   {
     title: 'Testing and evaluation',
-    body: 'Unit, integration and real-database tests; a parity harness that re-runs recorded cases through the live API and must show zero difference; a benchmark of candidate personas; concurrency load ladders before any dependency change.',
+    body: 'Unit and integration tests with PostgreSQL in CI. A parity harness replays recorded cases through the API and flags changes in scores, verdicts and decisions for review. Concurrency tests exercise the system with live progress streams.',
     proof: 'Reflect',
     tools: ['pytest', 'Vitest', 'Ruff', 'load testing'],
   },

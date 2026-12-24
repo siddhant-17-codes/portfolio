@@ -6,6 +6,7 @@
 const inRequest = ['Upload', 'Parse résumé', 'Parse job description'];
 const background = [
   { name: 'Represent candidate', kind: 'code' },
+  { name: 'Check eligibility', kind: 'code' },
   { name: 'Match on 4 dimensions', kind: 'code' },
   { name: 'Verdict + score', kind: 'code' },
   { name: 'Write report', kind: 'model' },
@@ -32,7 +33,7 @@ const background = [
   </div>
   <div class="lane reader">
     <p class="lane-name mono">Progress stream</p>
-    <p class="mono read">reads the saved stages every 0.3 s · runs nothing · falls back to polling</p>
+    <p class="mono read">Reads saved stages · sends heartbeats during quiet steps · the browser falls back to polling</p>
   </div>
   <figcaption id="pipe-cap" class="mono">
     How one Reflect analysis moves. Amber is the only step a language model may touch.

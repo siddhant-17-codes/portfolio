@@ -176,4 +176,17 @@ export const incidents: Incident[] = [
     fix: 'A split-word detector switches to layout reading only where the plain reading is broken. A miss now triggers a second, wider search, and a possible "not found" sentence is held back until the app is sure. A final miss shows the three closest passages.',
     after: 'In a tool built on "check the source", saying a file lacks something it contains is the worst error it can make. Every case is a test, including "the miss sentence is never streamed".',
   },
+  {
+    id: 'quiet-progress',
+    ref: 'PPR-R147',
+    project: 'Reflect',
+    when: 'Dec 2026',
+    title: 'The report finished but the wait screen missed it',
+    state: 'fixed',
+    impact: 'Found in staging by holding a report open while the explanation was generated.',
+    happened: 'The analysis saved its report, but the wait screen stayed open and eventually said it was taking longer than expected.',
+    cause: 'The web proxy dropped the progress stream after 30 seconds of silence, and the browser never received the completion event.',
+    fix: 'Send heartbeats while the stream is quiet. If it closes before a completion event, start a single poll loop.',
+    after: 'A browser test with a 45-second wait reached the saved report. Regression tests cover the heartbeat and the polling fallback.',
+  },
 ];
