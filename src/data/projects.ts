@@ -1,8 +1,9 @@
 /**
- * Projects. Every number here was checked against the project's own
- * repository or records on 15 Dec 2026 (project READMEs and GitHub). Update the number and the date
- * together, or leave both alone.
+ * Project figures come from their repositories and records. Reflect was
+ * checked on 24 Dec 2026. The other projects were checked on 15 Dec 2026.
  */
+
+import { reflectHistory } from './commits';
 
 export type Link = { label: string; href: string };
 
@@ -27,7 +28,7 @@ export const reflect: Project = {
   id: 'reflect',
   name: 'Reflect',
   oneLiner:
-    'Tells a candidate where they stand against a job description, and why, before they apply.',
+    'Compares a résumé with a technical job description and shows which parts of the résumé support the verdict, where the gaps are, and what to do first.',
   status: { label: 'Live · reflectcareer.com', live: true },
   role: 'Sole engineer: product, backend, frontend and the server it runs on',
   period: 'Apr 2026 – now',
@@ -47,36 +48,44 @@ export const reflect: Project = {
   ],
   links: [{ label: 'Open reflectcareer.com', href: 'https://reflectcareer.com/' }],
   video: {
-    src: '/media/reflect-demo.mp4',
-    poster: '/media/reflect-poster.webp',
-    seconds: 65,
-    caption: 'One analysis from upload to report, recorded on the real app.',
+    src: '/media/reflect-demo-dec-2026.mp4',
+    poster: '/media/reflect-poster-dec-2026.webp',
+    seconds: 83,
+    caption: 'A fictional candidate’s analysis from upload to report, with the wait shortened.',
   },
   decisions: [
     {
       title: 'Code decides. The model only explains.',
-      body: 'The verdict, the score and every gap come from deterministic Python, so the same résumé and job description always get the same answer. A language model receives that finished, structured result and writes the readable explanation. It never sets a number.',
+      body: 'Deterministic Python computes the score, verdict and gaps. The same inputs on the same version produce the same result. A language model turns that structured result into readable prose.',
+    },
+    {
+      title: 'Show the résumé line behind a match.',
+      body: 'The report separates required skills shown in work or projects from those only listed. When the résumé supports a match, the report can quote the line behind it. Candidates can also review what Reflect read from each document and download the report as a PDF.',
+    },
+    {
+      title: 'Read the requirement before judging the candidate.',
+      body: 'The parser recognises common skill names, keeps alternatives together when a posting asks for one of several skills, and reads experience dates that wrap across lines. I checked each fix against regression cases and replayed a 20-case corpus to review changes in scores and decisions.',
     },
     {
       title: 'Spend the model only where it changes something.',
-      body: 'Clear mismatches get a report written by a template, with no API call. If the model fails, times out or the monthly budget gate closes, the same template writes a complete report. One semaphore caps model calls in flight. The result is about one dollar per 1,500 analyses.',
+      body: 'Clear mismatches get a complete template report. The template also takes over when the model fails, times out or reaches its spending limits. A semaphore caps calls in flight, and a ledger enforces daily and monthly limits.',
     },
     {
-      title: 'A closed browser tab cannot kill an analysis.',
-      body: 'Parsing runs inside the request. Everything after it runs as a background task that writes each stage to PostgreSQL. The live progress stream only reads those rows, and the page falls back to polling if the stream drops. I proved it by forcing the stream to fail.',
+      title: 'Keep the report reachable during a long wait.',
+      body: 'After parsing, a background task saves progress and the finished report to PostgreSQL. The progress stream sends a heartbeat while the model writes, and the browser switches to polling if the stream ends before completion. I verified the fix in a browser by holding a report for 45 seconds.',
     },
     {
-      title: 'Free to run, and unable to cost money by mistake.',
+      title: 'Keep hosting inside the free tier.',
       body: 'It runs on a free Oracle Cloud ARM server behind Caddy, with staging before production, encrypted backups, health and certificate-expiry alerts, and an account quota policy that refuses to create anything that is not free.',
     },
   ],
   facts: [
-    { value: '342', label: 'commits, one author' },
-    { value: '37', label: 'merged pull requests' },
-    { value: '1,500+', label: 'backend tests (pytest)' },
-    { value: '1,000+', label: 'frontend tests (Vitest)' },
+    { value: String(reflectHistory.total), label: 'commits on main' },
+    { value: String(reflectHistory.merged), label: 'merged pull requests' },
+    { value: '1,845', label: 'backend tests passed in CI (pytest)' },
+    { value: '988', label: 'frontend tests passed in CI (Vitest)' },
     { value: '45 / 45', label: 'analyses completed, load test up to 20 users at once' },
-    { value: '30', label: 'written decision records' },
+    { value: '40', label: 'recorded readiness decisions' },
   ],
 };
 
